@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matcalc-agent"
+version = "0.3.0"
+description = "AI for Science toolkit & MCP server for safe VASP/Slurm automation, local diagnostics KB, confirmed INCAR patching, and publication-grade DOS plotting (计算材料 VASP/Slurm 自动化与安全诊断改参工具链)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "MatCalc-Agent Contributors" },
+]
+keywords = ["vasp", "dft", "slurm", "ai4science", "mcp", "materials-science", "dos"]
+dependencies = []
+
+[project.optional-dependencies]
+plot = [
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+]
+science = [
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "scipy>=1.10",
+    "pymatgen>=2024.1.1",
+    "ase>=3.22.1",
+]
+mcp = [
+    "mcp>=1.2.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+matcalc-m1 = "matcalc_m1.cli:main"
+matcalc-mcp = "mcp_server.server:main"
+
+[tool.setuptools.packages.find]
+include = ["matcalc_m1*", "mcp_server*", "evals*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

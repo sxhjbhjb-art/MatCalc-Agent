@@ -1,0 +1,22 @@
+{
+  "label": "Synthetic_HE_MOF_FeSite_Placeholder",
+  "note": "Sanitized synthetic placeholder energies (eV) for offline testing only. Replace with real DFT energies from your converged OUTCARs.",
+  "u_electrode_v": 0.0,
+  "ph": 0.0,
+  "energies_ev": {
+    "slab": -180.0,
+    "oh": -190.1,
+    "o": -185.15,
+    "ooh": -194.65,
+    "h2o": -14.22,
+    "h2": -6.77
+  },
+  "zpe_tds_corr": {
+    "slab": 0.0,
+    "oh": 0.35,
+    "o": 0.05,
+    "ooh": 0.4,
+    "h2o": 0.0,
+    "h2": 0.0
+  }
+}

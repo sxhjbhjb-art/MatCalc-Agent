@@ -1,0 +1,22 @@
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Virtual environments & local secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Generated demo artifacts & in-place patch backups
+examples/demo_output/
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db

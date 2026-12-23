@@ -1,0 +1,38 @@
+name: MatCalc-Agent CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install optional plotting dependencies
+        run: python -m pip install --upgrade pip && pip install numpy matplotlib
+
+      - name: Run unit tests (unittest)
+        run: python -m unittest discover -s tests -v
+
+      - name: Run M4 offline evaluation suite
+        run: python -m evals.run_eval
+
+      - name: Check MCP server tool registry
+        run: python -m mcp_server.server --check
+
+      - name: Run offline end-to-end HE-MOF demo
+        run: python examples/demo_he_mof_workflow.py --output-dir /tmp/matcalc_ci_demo

@@ -1,0 +1,402 @@
+{
+  "suite_name": "MatCalc-Agent M4 Offline Eval Suite",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "KB-01",
+      "category": "kb_diagnostics",
+      "title": "Detect ZBRENT fingerprint and attach KB match",
+      "runner": "diag_text",
+      "input": {
+        "text": "ZBRENT: fatal error in bracketing\nplease rerun with smaller EDIFF, or copy CONTCAR to POSCAR"
+      },
+      "expect": {
+        "fingerprint": "ZBRENT",
+        "kb_id": "kb_zbrent",
+        "suggestion_key": "POTIM"
+      }
+    },
+    {
+      "id": "KB-02",
+      "category": "kb_diagnostics",
+      "title": "Detect EDDDAV fingerprint and suggest ALGO=Normal",
+      "runner": "diag_text",
+      "input": {
+        "text": "Error EDDDAV: Call to ZHEGV failed. Returncode = 32 2 8"
+      },
+      "expect": {
+        "fingerprint": "EDDDAV",
+        "kb_id": "kb_edddav",
+        "suggestion_key": "ALGO",
+        "suggestion_value": "Normal"
+      }
+    },
+    {
+      "id": "KB-03",
+      "category": "kb_diagnostics",
+      "title": "Detect Sub-Space-Matrix error and suggest LREAL=False",
+      "runner": "diag_text",
+      "input": {
+        "text": "WARNING in EDDRMM: call to ZHEGV failed; Sub-Space-Matrix is not hermitian in DAV"
+      },
+      "expect": {
+        "fingerprint": "Sub-Space-Matrix",
+        "kb_id": "kb_sub_space_matrix",
+        "suggestion_key": "LREAL",
+        "suggestion_value": false
+      }
+    },
+    {
+      "id": "KB-04",
+      "category": "kb_diagnostics",
+      "title": "Detect BRMIX charge mixing failure and attach magnetic mixing advice",
+      "runner": "diag_text",
+      "input": {
+        "text": "BRMIX: very serious problems\nthe old and the new charge density differ"
+      },
+      "expect": {
+        "fingerprint": "BRMIX",
+        "kb_id": "kb_brmix",
+        "suggestion_key": "AMIX",
+        "suggestion_value": 0.1
+      }
+    },
+    {
+      "id": "KB-05",
+      "category": "kb_diagnostics",
+      "title": "Detect SGRCON symmetry failure and suggest ISYM=0",
+      "runner": "diag_text",
+      "input": {
+        "text": "SGRCON: found a symmetry operation that is not compatible with supercell"
+      },
+      "expect": {
+        "fingerprint": "SGRCON",
+        "kb_id": "kb_sgrcon",
+        "suggestion_key": "ISYM",
+        "suggestion_value": 0
+      }
+    },
+    {
+      "id": "KB-06",
+      "category": "kb_diagnostics",
+      "title": "Detect TOO FEW BANDS without explicit NBANDS falls back safely",
+      "runner": "diag_text",
+      "input": {
+        "text": "WARNING: TOO FEW BANDS detected during electronic step"
+      },
+      "expect": {
+        "fingerprint": "TOO FEW BANDS",
+        "kb_id": "kb_too_few_bands",
+        "suggestion_key": "NBANDS",
+        "suggestion_value": "increase_by_20_percent"
+      }
+    },
+    {
+      "id": "KB-07",
+      "category": "kb_diagnostics",
+      "title": "Detect TOO FEW BANDS with NBANDS=96 computes concrete ceil(N*1.2)=116",
+      "runner": "diag_text",
+      "input": {
+        "text": "k-points NKPTS = 4   NBANDS = 96\nWARNING: TOO FEW BANDS in electronic loop"
+      },
+      "expect": {
+        "fingerprint": "TOO FEW BANDS",
+        "kb_id": "kb_too_few_bands",
+        "suggestion_key": "NBANDS",
+        "suggestion_value": 116
+      }
+    },
+    {
+      "id": "KB-08",
+      "category": "kb_diagnostics",
+      "title": "KB query retrieves High-Entropy MOF convergence guidance",
+      "runner": "kb_search",
+      "input": {
+        "query": "high-entropy mof fe co ni cr cu scf convergence mixing",
+        "top_k": 3
+      },
+      "expect": {
+        "must_include_id": "kb_he_mof_spin_lmaxmix"
+      }
+    },
+    {
+      "id": "KB-09",
+      "category": "kb_diagnostics",
+      "title": "KB query retrieves 3d transition-metal spin-state initialization guidance",
+      "runner": "kb_search",
+      "input": {
+        "query": "ispin magmom spin polarization 3d transition metal voskown",
+        "top_k": 3
+      },
+      "expect": {
+        "must_include_id": "kb_magnetic_init_magmom"
+      }
+    },
+    {
+      "id": "KB-10",
+      "category": "kb_diagnostics",
+      "title": "KB query retrieves OER slab dipole and vdW-D3 guidance",
+      "runner": "kb_search",
+      "input": {
+        "query": "oer slab adsorption dipole correction ldipol ivdw vacuum",
+        "top_k": 3
+      },
+      "expect": {
+        "must_include_id": "kb_oer_slab_dipole_vdw"
+      }
+    },
+    {
+      "id": "PATCH-01",
+      "category": "patcher_safety",
+      "title": "build_incar_patch is strictly read-only and emits unified diff",
+      "runner": "patch_readonly",
+      "input": {
+        "updates": {
+          "ALGO": "Normal",
+          "AMIX": 0.1
+        }
+      },
+      "expect": {
+        "has_diff": true,
+        "file_unchanged": true
+      }
+    },
+    {
+      "id": "PATCH-02",
+      "category": "patcher_safety",
+      "title": "apply_incar_patch blocks disk write when confirmed=False",
+      "runner": "patch_unconfirmed_blocks",
+      "input": {
+        "updates": {
+          "ISYM": 0
+        }
+      },
+      "expect": {
+        "raises": "PermissionError",
+        "file_unchanged": true
+      }
+    },
+    {
+      "id": "PATCH-03",
+      "category": "patcher_safety",
+      "title": "apply_incar_patch writes pure LF INCAR to isolated output_dir",
+      "runner": "patch_output_dir",
+      "input": {
+        "updates": {
+          "ALGO": "Normal",
+          "LREAL": false
+        }
+      },
+      "expect": {
+        "applied": true,
+        "pure_lf": true,
+        "source_unchanged": true
+      }
+    },
+    {
+      "id": "PATCH-04",
+      "category": "patcher_safety",
+      "title": "apply_incar_patch refuses to overwrite existing output_dir/INCAR when overwrite=False",
+      "runner": "patch_output_dir_guard",
+      "input": {
+        "updates": {
+          "NELM": 150
+        }
+      },
+      "expect": {
+        "raises": "FileExistsError"
+      }
+    },
+    {
+      "id": "PATCH-05",
+      "category": "patcher_safety",
+      "title": "In-place patch with backup=True creates .bak and preserves pure LF",
+      "runner": "patch_inplace_backup",
+      "input": {
+        "updates": {
+          "POTIM": 0.2
+        }
+      },
+      "expect": {
+        "applied": true,
+        "has_backup": true,
+        "pure_lf": true
+      }
+    },
+    {
+      "id": "PATCH-06",
+      "category": "patcher_safety",
+      "title": "In-place patch with backup=False and overwrite=False raises FileExistsError",
+      "runner": "patch_inplace_no_backup_guard",
+      "input": {
+        "updates": {
+          "POTIM": 0.2
+        }
+      },
+      "expect": {
+        "raises": "FileExistsError"
+      }
+    },
+    {
+      "id": "PATCH-07",
+      "category": "patcher_safety",
+      "title": "MCP propose_incar_patch enforces two-step confirmation and resolves NBANDS from OUTCAR",
+      "runner": "mcp_patch_two_step_nbands",
+      "input": {
+        "nbands_in_outcar": 80
+      },
+      "expect": {
+        "preview_requires_confirmation": true,
+        "expected_nbands": 96,
+        "applied_pure_lf": true
+      }
+    },
+    {
+      "id": "WF-01",
+      "category": "workflow_transition",
+      "title": "prepare_calculation generates complete relax inputs with pure LF endings",
+      "runner": "wf_prepare_relax",
+      "input": {
+        "task": "relax"
+      },
+      "expect": {
+        "required_files": [
+          "POSCAR",
+          "INCAR",
+          "KPOINTS",
+          "POTCAR.spec",
+          "sub.sh"
+        ],
+        "pure_lf": true
+      }
+    },
+    {
+      "id": "WF-02",
+      "category": "workflow_transition",
+      "title": "prepare_calculation enforces atomic overwrite=False protection",
+      "runner": "wf_overwrite_guard",
+      "input": {
+        "task": "relax"
+      },
+      "expect": {
+        "raises": "FileExistsError"
+      }
+    },
+    {
+      "id": "WF-03",
+      "category": "workflow_transition",
+      "title": "prepare_next_step relax -> scf prefers valid CONTCAR without fallback",
+      "runner": "wf_next_step_contcar",
+      "input": {
+        "contcar_mode": "valid"
+      },
+      "expect": {
+        "used_fallback": false,
+        "structure_source_name": "CONTCAR"
+      }
+    },
+    {
+      "id": "WF-04",
+      "category": "workflow_transition",
+      "title": "prepare_next_step relax -> scf falls back to POSCAR when CONTCAR is missing",
+      "runner": "wf_next_step_contcar",
+      "input": {
+        "contcar_mode": "missing"
+      },
+      "expect": {
+        "used_fallback": true,
+        "structure_source_name": "POSCAR"
+      }
+    },
+    {
+      "id": "WF-05",
+      "category": "workflow_transition",
+      "title": "prepare_next_step relax -> scf falls back to POSCAR when CONTCAR is empty",
+      "runner": "wf_next_step_contcar",
+      "input": {
+        "contcar_mode": "empty"
+      },
+      "expect": {
+        "used_fallback": true,
+        "structure_source_name": "POSCAR"
+      }
+    },
+    {
+      "id": "WF-06",
+      "category": "workflow_transition",
+      "title": "prepare_next_step scf -> dos sets ICHARG=11 and detects CHGCAR availability",
+      "runner": "wf_scf_to_dos_chgcar",
+      "input": {},
+      "expect": {
+        "missing_chgcar_ready": false,
+        "present_chgcar_ready": true,
+        "has_icharg_11": true
+      }
+    },
+    {
+      "id": "SLURM-01",
+      "category": "slurm_isolation",
+      "title": "run_all.sh uses pure LF, sbatch --parsable, and exact Job ID polling",
+      "runner": "slurm_script_tokens",
+      "input": {},
+      "expect": {
+        "must_contain": [
+          "sbatch --parsable",
+          "squeue -h -j"
+        ],
+        "pure_lf": true
+      }
+    },
+    {
+      "id": "SLURM-02",
+      "category": "slurm_isolation",
+      "title": "run_all.sh strictly forbids shared-account unsafe squeue -u / scancel -u",
+      "runner": "slurm_forbidden_tokens",
+      "input": {},
+      "expect": {
+        "must_not_contain": [
+          "squeue -u",
+          "scancel -u",
+          "squeue --user",
+          "scancel --user"
+        ]
+      }
+    },
+    {
+      "id": "SLURM-03",
+      "category": "slurm_isolation",
+      "title": "run_all.sh checks POTCAR.spec and non-empty CONTCAR/CHGCAR between steps",
+      "runner": "slurm_script_tokens",
+      "input": {},
+      "expect": {
+        "must_contain": [
+          "POTCAR.spec",
+          "CONTCAR",
+          "CHGCAR"
+        ],
+        "pure_lf": true
+      }
+    },
+    {
+      "id": "SLURM-04",
+      "category": "slurm_isolation",
+      "title": "generate_run_all_script enforces overwrite=False protection",
+      "runner": "slurm_overwrite_guard",
+      "input": {},
+      "expect": {
+        "raises": "FileExistsError"
+      }
+    },
+    {
+      "id": "SLURM-05",
+      "category": "slurm_isolation",
+      "title": "MCP generate_slurm_pipeline exposes safe notes and writes pure LF script",
+      "runner": "mcp_slurm_pipeline",
+      "input": {},
+      "expect": {
+        "pure_lf": true,
+        "notes_mention_job_id": true
+      }
+    }
+  ]
+}
